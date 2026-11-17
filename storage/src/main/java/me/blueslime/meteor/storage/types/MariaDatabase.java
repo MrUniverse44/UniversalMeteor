@@ -144,6 +144,11 @@ public class MariaDatabase extends SQLDatabase {
     }
 
     @Override
+    public Object getLink() {
+        return dataSource;
+    }
+
+    @Override
     public boolean is(
             Class<?> type
     ) {

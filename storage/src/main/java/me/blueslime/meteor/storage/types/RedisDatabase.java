@@ -320,6 +320,11 @@ public class RedisDatabase extends StorageDatabase {
         }
     }
 
+    @Override
+    public Object getLink() {
+        return jedisPool;
+    }
+
     private Set<String> extractExtraIdentifier(StorageObject obj) {
         Set<String> extras = new HashSet<>();
         for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {

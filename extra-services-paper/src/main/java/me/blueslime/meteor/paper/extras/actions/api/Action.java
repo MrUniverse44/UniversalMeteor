@@ -18,6 +18,11 @@ public interface Action {
         return Set.of();
     }
 
+    /** Packet actions use after= as a scheduled offset instead of a post-action sleep. */
+    default boolean handlesAfterAttribute() {
+        return false;
+    }
+
     ActionInstruction compile(
         ActionNode node,
         ActionCompileContext context

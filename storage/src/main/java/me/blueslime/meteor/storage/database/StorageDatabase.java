@@ -241,6 +241,8 @@ public abstract class StorageDatabase implements PlatformService {
         return executor;
     }
 
+    public abstract Object getLink();
+
     protected final <T> CompletableFuture<T> supplyAsync(
             Supplier<T> supplier
     ) {

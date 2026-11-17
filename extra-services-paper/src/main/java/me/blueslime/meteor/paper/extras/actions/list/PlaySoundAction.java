@@ -52,132 +52,36 @@ public final class PlaySoundAction
     }
 
     @Override
-    public ActionInstruction compile(
-            ActionNode node,
-            ActionCompileContext compileContext
-    ) {
-        SoundSpec spec =
-                parseSpec(node);
-
-        boolean dynamic =
-                isDynamic(spec.name()) ||
-                        isDynamic(spec.volume()) ||
-                        isDynamic(spec.pitch());
-
-        /*
-         * Static configuration:
-         *
-         * resolve absolutely everything ONCE.
-         */
-        if (!dynamic) {
-            Sound sound =
-                    requireSound(
-                            spec.name()
-                    );
-
-            float volume =
-                    parseFloat(
-                            spec.volume(),
-                            "volume"
-                    );
-
-            float pitch =
-                    parseFloat(
-                            spec.pitch(),
-                            "pitch"
-                    );
-
-            return context -> {
-                context.syncPlayer(player ->
-                        player.playSound(
-                                player.getLocation(),
-                                sound,
-                                volume,
-                                pitch
-                        )
-                );
-
-                return ActionResult.CONTINUE;
-            };
-        }
-
-        /*
-         * Dynamic configuration:
-         *
-         * Variables can change per execution.
-         */
-        return context -> {
-            String name =
-                    textResolver.resolveContext(
-                            context,
-                            spec.name()
-                    );
-
-            String volumeRaw =
-                    textResolver.resolveContext(
-                            context,
-                            spec.volume()
-                    );
-
-            String pitchRaw =
-                    textResolver.resolveContext(
-                            context,
-                            spec.pitch()
-                    );
-
-            context.syncPlayer(player -> {
-                String resolvedName =
-                        textResolver.resolvePlaceholders(
-                                player,
-                                name
-                        );
-
-                String resolvedVolume =
-                        textResolver.resolvePlaceholders(
-                                player,
-                                volumeRaw
-                        );
-
-                String resolvedPitch =
-                        textResolver.resolvePlaceholders(
-                                player,
-                                pitchRaw
-                        );
-
-                Sound sound =
-                        resolveSound(
-                                resolvedName
-                        );
-
-                if (sound == null) {
-                    throw new ActionExecutionException(
-                            "Sound '"
-                                    + resolvedName
-                                    + "' does not exist"
-                    );
+    public ActionInstruction compile(ActionNode node, ActionCompileContext compile) {
+        SoundSpec spec = parseSpec(node);
+        // Parse every numeric parameter exactly once; constant values are
+        // reduced at compilation, dynamic PAPI values are resolved per dispatch.
+        var compiledVolume = compile.values().compileDouble(spec.volume());
+        var compiledPitch = compile.values().compileDouble(spec.pitch());
+        boolean dynamicName = isDynamic(spec.name());
+        Sound fixedSound = dynamicName ? null : requireSound(spec.name());
+        var name = dynamicName ? compile.values().compileString(spec.name()) : null;
+        return new me.blueslime.meteor.paper.extras.actions.api.PreparedActionInstruction() {
+            @Override
+            public Runnable prepare(me.blueslime.meteor.paper.extras.runtime.context.ExecutionContext context) throws Exception {
+                double volumeValue = compiledVolume.resolve(context);
+                double pitchValue = compiledPitch.resolve(context);
+                if (!Double.isFinite(volumeValue) || volumeValue < 0 || volumeValue > 16
+                        || !Double.isFinite(pitchValue) || pitchValue < 0 || pitchValue > 2) {
+                    throw new IllegalArgumentException("Sound volume (0..16) or pitch (0..2) outside limits");
                 }
-
-                float volume =
-                        parseRuntimeFloat(
-                                resolvedVolume,
-                                "volume"
-                        );
-
-                float pitch =
-                        parseRuntimeFloat(
-                                resolvedPitch,
-                                "pitch"
-                        );
-
-                player.playSound(
-                        player.getLocation(),
-                        sound,
-                        volume,
-                        pitch
-                );
-            });
-
-            return ActionResult.CONTINUE;
+                float volume = (float) volumeValue;
+                float pitch = (float) pitchValue;
+                String soundName = name == null ? null :
+                        textResolver.resolveContext(context, name.resolve(context));
+                return () -> context.syncPlayer(player -> {
+                    Sound resolved = fixedSound == null
+                            ? resolveSound(textResolver.resolvePlaceholders(player, soundName)) : fixedSound;
+                    if (resolved == null)
+                        throw new ActionExecutionException("Unknown sound: " + soundName);
+                    player.playSound(player.getLocation(), resolved, volume, pitch);
+                });
+            }
         };
     }
 

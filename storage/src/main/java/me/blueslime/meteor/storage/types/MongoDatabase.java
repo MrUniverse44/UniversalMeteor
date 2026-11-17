@@ -30,7 +30,6 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -84,6 +83,11 @@ public class MongoDatabase extends StorageDatabase implements AtomicDocumentStor
                 client.getDatabase(
                         databaseName
                 );
+    }
+
+    @Override
+    public Object getLink() {
+        return database;
     }
 
     @Override

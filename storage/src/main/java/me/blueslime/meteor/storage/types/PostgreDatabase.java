@@ -30,6 +30,11 @@ public class PostgreDatabase extends SQLDatabase {
     }
 
     @Override
+    public Object getLink() {
+        return dataSource;
+    }
+
+    @Override
     public synchronized void connect() {
         HikariDataSource current =
                 dataSource;

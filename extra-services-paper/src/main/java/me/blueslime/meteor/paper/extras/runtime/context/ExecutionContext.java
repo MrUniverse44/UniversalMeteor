@@ -384,6 +384,15 @@ public final class ExecutionContext {
             return this;
         }
 
+        public Builder executor(Player player) {
+            Objects.requireNonNull(player, "player");
+            return put(ContextKeys.EXECUTOR_ID, player.getUniqueId());
+        }
+
+        public Builder executor(UUID id) {
+            return put(ContextKeys.EXECUTOR_ID, id);
+        }
+
         public Builder scope(
                 ExecutionScope scope
         ) {

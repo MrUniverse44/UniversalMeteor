@@ -379,6 +379,11 @@ public class YamlDatabase extends StorageDatabase {
         );
     }
 
+    @Override
+    public Object getLink() {
+        return rootFolder;
+    }
+
     private Object normalizeYamlScalar(
             Object value
     ) {

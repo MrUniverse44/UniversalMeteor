@@ -10,6 +10,10 @@ public final class ContextKeys {
                     UUID.class
             );
 
+    /** Optional distinct executor; defaults to the actioner when absent. */
+    public static final ContextKey<UUID> EXECUTOR_ID =
+            ContextKey.of("meteor:executor_id", UUID.class);
+
     public static final ContextKey<String> PLAYER_NAME =
             ContextKey.of(
                     "meteor:player_name",

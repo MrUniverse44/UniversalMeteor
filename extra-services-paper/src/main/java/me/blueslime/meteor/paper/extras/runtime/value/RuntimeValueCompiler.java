@@ -81,7 +81,31 @@ public final class RuntimeValueCompiler {
                         textResolver
                 ).parse();
 
-        return expression::resolve;
+        // Fold completely constant expressions during compilation. Dynamic
+        // expressions retain a pre-parsed AST and never re-tokenize at runtime.
+        if (!dynamicNumber(input)) {
+            try {
+                double constant = finite(expression.resolve(null), input);
+                return context -> constant;
+            } catch (Exception error) {
+                throw new IllegalArgumentException("Invalid constant numeric expression: " + input, error);
+            }
+        }
+        return context -> finite(expression.resolve(context), input);
+    }
+
+    private static boolean dynamicNumber(String input) {
+        // A modulo operator does not imply PlaceholderAPI resolution.
+        return input.contains("${") || java.util.regex.Pattern
+                .compile("%[A-Za-z0-9_:.\\-]+%")
+                .matcher(input).find();
+    }
+
+    private static double finite(double value, String source) {
+        if (!Double.isFinite(value)) {
+            throw new ArithmeticException("Non-finite numeric expression: " + source);
+        }
+        return value;
     }
 
     public RuntimeValue<Double> compileDouble(
@@ -150,42 +174,40 @@ public final class RuntimeValueCompiler {
                 );
     }
 
-    public RuntimeValue<Duration> compileDuration(
-            String input
-    ) {
-        if (
-                input == null ||
-                        input.isBlank()
-        ) {
-            return context ->
-                    Duration.ZERO;
+    public RuntimeValue<Duration> compileDuration(String input) {
+        if (input == null || input.isBlank()) return context -> Duration.ZERO;
+        String trimmed = input.trim();
+        // Numeric arithmetic with a unit, e.g. (4 * 50)ms, ${duration}*2t.
+        java.util.regex.Matcher unit = java.util.regex.Pattern.compile(
+            "(?i)^(.+?)(ns|us|µs|ms|ticks|tick|t|seconds|second|secs|sec|s|minutes|minute|mins|min|m|hours|hour|h)$"
+        ).matcher(trimmed);
+        if (unit.matches()) {
+            String numeric = unit.group(1).trim();
+            String suffix = unit.group(2);
+            try {
+                RuntimeValue<Double> expression = compileDouble(numeric);
+                // Fail at compile time for fully static formulas.
+                if (!dynamicNumber(numeric)) {
+                    try {
+                        Duration constant = DurationParser.parse(expression.resolve(null) + suffix);
+                        return context -> constant;
+                    } catch (Exception error) {
+                        throw new IllegalArgumentException("Invalid constant duration expression: " + input, error);
+                    }
+                }
+                return context -> DurationParser.parse(expression.resolve(context) + suffix);
+            } catch (IllegalArgumentException invalidExpression) {
+                // Preserve compatibility with existing duration literals.
+                if (!dynamicNumber(numeric)) throw invalidExpression;
+            }
         }
-
-        boolean dynamic =
-                input.contains("${") ||
-                        input.indexOf('%') >= 0;
-
+        boolean dynamic = trimmed.contains("${") || trimmed.indexOf('%') >= 0;
         if (!dynamic) {
-            Duration constant =
-                    DurationParser.parse(
-                            input
-                    );
-
-            return context ->
-                    constant;
+            Duration constant = DurationParser.parse(trimmed);
+            return context -> constant;
         }
-
-        RuntimeValue<String> string =
-                compileString(
-                        input
-                );
-
-        return context ->
-                DurationParser.parse(
-                        string.resolve(
-                                context
-                        )
-                );
+        RuntimeValue<String> string = compileString(trimmed);
+        return context -> DurationParser.parse(string.resolve(context));
     }
 
     /*
@@ -372,12 +394,8 @@ public final class RuntimeValueCompiler {
                 StringBuilder output,
                 ExecutionContext context
         ) {
-            Object value =
-                    context
-                            .scope()
-                            .get(
-                                    key
-                            );
+            Object value = context.scope().get(key);
+            if (value == null) value = context.variables().get(key);
 
             if (value == null) {
                 throw new IllegalStateException(
@@ -401,10 +419,66 @@ public final class RuntimeValueCompiler {
 
     @FunctionalInterface
     private interface NumericExpression {
+        double resolve(ExecutionContext context) throws Exception;
+    }
 
-        double resolve(
-                ExecutionContext context
-        ) throws Exception;
+    private record NumericConstant(double value) implements NumericExpression {
+        public double resolve(ExecutionContext context) { return value; }
+    }
+
+    // Partial constant folding: a dynamic expression such as
+    // ${location_x} + cos(pi * 4 * 20/80) evaluates cos(...) during
+    // compilation, and only adds the contextual coordinate per dispatch.
+    private static NumericExpression unary(NumericExpression arg,
+                                            java.util.function.DoubleUnaryOperator op) {
+        if (arg instanceof NumericConstant value)
+            return new NumericConstant(op.applyAsDouble(value.value()));
+        return context -> op.applyAsDouble(arg.resolve(context));
+    }
+
+    private static NumericExpression binary(NumericExpression left, NumericExpression right,
+                                             java.util.function.DoubleBinaryOperator op) {
+        if (left instanceof NumericConstant a && right instanceof NumericConstant b)
+            return new NumericConstant(op.applyAsDouble(a.value(), b.value()));
+        return context -> op.applyAsDouble(left.resolve(context), right.resolve(context));
+    }
+
+    private static NumericExpression function(String name, java.util.List<NumericExpression> args) {
+        boolean constant = args.stream().allMatch(NumericConstant.class::isInstance);
+        if (constant) {
+            double a = ((NumericConstant) args.get(0)).value();
+            double b = args.size() > 1 ? ((NumericConstant) args.get(1)).value() : 0;
+            double c = args.size() > 2 ? ((NumericConstant) args.get(2)).value() : 0;
+            return new NumericConstant(evaluateFunction(name, a, b, c));
+        }
+        return context -> {
+            double a = args.get(0).resolve(context);
+            double b = args.size() > 1 ? args.get(1).resolve(context) : 0;
+            double c = args.size() > 2 ? args.get(2).resolve(context) : 0;
+            return evaluateFunction(name, a, b, c);
+        };
+    }
+
+    private static double evaluateFunction(String name, double a, double b, double c) {
+        return switch (name) {
+            case "sin" -> Math.sin(a);
+            case "cos" -> Math.cos(a);
+            case "tan" -> Math.tan(a);
+            case "abs" -> Math.abs(a);
+            case "sqrt" -> Math.sqrt(a);
+            case "floor" -> Math.floor(a);
+            case "ceil" -> Math.ceil(a);
+            case "round" -> Math.rint(a);
+            case "rad" -> Math.toRadians(a);
+            case "deg" -> Math.toDegrees(a);
+            case "min" -> Math.min(a, b);
+            case "max" -> Math.max(a, b);
+            case "pow" -> Math.pow(a, b);
+            case "atan2" -> Math.atan2(a, b);
+            case "clamp" -> Math.max(b, Math.min(c, a));
+            case "lerp" -> a + (b - a) * c;
+            default -> throw new IllegalStateException(name);
+        };
     }
 
     private static final class ExpressionParser {
@@ -445,174 +519,36 @@ public final class RuntimeValueCompiler {
         }
 
         private NumericExpression parseExpression() {
-            NumericExpression left =
-                    parseTerm();
-
+            NumericExpression left = parseTerm();
             while (true) {
                 skipWhitespace();
-
-                if (match('+')) {
-                    NumericExpression previous =
-                            left;
-
-                    NumericExpression right =
-                            parseTerm();
-
-                    left =
-                            context ->
-                                    previous.resolve(
-                                            context
-                                    ) +
-                                            right.resolve(
-                                                    context
-                                            );
-
-                    continue;
-                }
-
-                if (match('-')) {
-                    NumericExpression previous =
-                            left;
-
-                    NumericExpression right =
-                            parseTerm();
-
-                    left =
-                            context ->
-                                    previous.resolve(
-                                            context
-                                    ) -
-                                            right.resolve(
-                                                    context
-                                            );
-
-                    continue;
-                }
-
-                return left;
+                if (match('+')) left = binary(left, parseTerm(), (a, b) -> a + b);
+                else if (match('-')) left = binary(left, parseTerm(), (a, b) -> a - b);
+                else return left;
             }
         }
 
         private NumericExpression parseTerm() {
-            NumericExpression left =
-                    parseUnary();
-
+            NumericExpression left = parseUnary();
             while (true) {
                 skipWhitespace();
-
-                if (match('*')) {
-                    NumericExpression previous =
-                            left;
-
-                    NumericExpression right =
-                            parseUnary();
-
-                    left =
-                            context ->
-                                    previous.resolve(
-                                            context
-                                    ) *
-                                            right.resolve(
-                                                    context
-                                            );
-
-                    continue;
-                }
-
-                if (match('/')) {
-                    NumericExpression previous =
-                            left;
-
-                    NumericExpression right =
-                            parseUnary();
-
-                    left =
-                            context -> {
-                                double divisor =
-                                        right.resolve(
-                                                context
-                                        );
-
-                                if (
-                                        divisor ==
-                                                0.0D
-                                ) {
-                                    throw new ArithmeticException(
-                                            "Division by zero in expression '"
-                                                    + source
-                                                    + "'"
-                                    );
-                                }
-
-                                return previous.resolve(
-                                        context
-                                ) / divisor;
-                            };
-
-                    continue;
-                }
-
-                if (match('%')) {
-                    /*
-                     * "%" can either be modulo or the beginning
-                     * of a placeholder.
-                     *
-                     * At this point we're parsing an operator,
-                     * therefore it is modulo.
-                     */
-                    NumericExpression previous =
-                            left;
-
-                    NumericExpression right =
-                            parseUnary();
-
-                    left =
-                            context -> {
-                                double divisor =
-                                        right.resolve(
-                                                context
-                                        );
-
-                                if (
-                                        divisor ==
-                                                0.0D
-                                ) {
-                                    throw new ArithmeticException(
-                                            "Modulo by zero in expression '"
-                                                    + source
-                                                    + "'"
-                                    );
-                                }
-
-                                return previous.resolve(
-                                        context
-                                ) % divisor;
-                            };
-
-                    continue;
-                }
-
-                return left;
+                if (match('*')) left = binary(left, parseUnary(), (a, b) -> a * b);
+                else if (match('/')) left = binary(left, parseUnary(), (a, b) -> {
+                    if (b == 0) throw new ArithmeticException("Division by zero: " + source);
+                    return a / b;
+                });
+                else if (match('%')) left = binary(left, parseUnary(), (a, b) -> {
+                    if (b == 0) throw new ArithmeticException("Modulo by zero: " + source);
+                    return a % b;
+                });
+                else return left;
             }
         }
 
         private NumericExpression parseUnary() {
             skipWhitespace();
-
-            if (match('+')) {
-                return parseUnary();
-            }
-
-            if (match('-')) {
-                NumericExpression value =
-                        parseUnary();
-
-                return context ->
-                        -value.resolve(
-                                context
-                        );
-            }
-
+            if (match('+')) return parseUnary();
+            if (match('-')) return unary(parseUnary(), value -> -value);
             return parsePrimary();
         }
 
@@ -654,32 +590,37 @@ public final class RuntimeValueCompiler {
                 return parseNumber();
             }
 
-            if (
-                    startsWithIgnoreCase(
-                            "pi"
-                    )
-            ) {
-                index +=
-                        2;
-
-                return context ->
-                        Math.PI;
+            // Mathematical functions are parsed once and evaluated without
+            // reparsing. Never evaluate user-provided Java or script code.
+            if (Character.isLetter(current())) {
+                int start = index;
+                while (index < source.length() && Character.isLetter(source.charAt(index))) index++;
+                String name = source.substring(start, index).toLowerCase(java.util.Locale.ROOT);
+                if (name.equals("pi")) return new NumericConstant(Math.PI);
+                if (name.equals("e")) return new NumericConstant(Math.E);
+                skipWhitespace();
+                if (!match('(')) throw error("Expected '(' after function " + name);
+                java.util.ArrayList<NumericExpression> args = new java.util.ArrayList<>(3);
+                skipWhitespace();
+                if (!match(')')) {
+                    do {
+                        args.add(parseExpression());
+                        if (args.size() > 3) throw error("Too many function arguments");
+                        skipWhitespace();
+                        if (match(')')) break;
+                        if (!match(',')) throw error("Expected ',' or ')' in " + name);
+                    } while (true);
+                }
+                int arity = switch (name) {
+                    case "sin", "cos", "tan", "abs", "sqrt", "floor", "ceil", "round", "rad", "deg" -> 1;
+                    case "min", "max", "pow", "atan2" -> 2;
+                    case "clamp", "lerp" -> 3;
+                    default -> throw error("Unknown numeric function: " + name);
+                };
+                if (args.size() != arity) throw error("Expected " + arity + " arguments for " + name);
+                return function(name, args);
             }
-
-            if (
-                    startsWithIgnoreCase(
-                            "e"
-                    )
-            ) {
-                index++;
-
-                return context ->
-                        Math.E;
-            }
-
-            throw error(
-                    "Expected number, placeholder, variable or '('"
-            );
+            throw error("Expected number, placeholder, variable or '('");
         }
 
         private NumericExpression parseNumber() {
@@ -759,8 +700,7 @@ public final class RuntimeValueCompiler {
                 );
             }
 
-            return context ->
-                    constant;
+            return new NumericConstant(constant);
         }
 
         private NumericExpression parsePlaceholder() {
@@ -860,12 +800,8 @@ public final class RuntimeValueCompiler {
             }
 
             return context -> {
-                Object value =
-                        context
-                                .scope()
-                                .get(
-                                        key
-                                );
+                Object value = context.scope().get(key);
+                if (value == null) value = context.variables().get(key);
 
                 if (value == null) {
                     throw new IllegalStateException(

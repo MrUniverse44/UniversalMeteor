@@ -309,6 +309,11 @@ public class LocalDatabase extends SQLDatabase {
     }
 
     @Override
+    public Object getLink() {
+        return dataSource;
+    }
+
+    @Override
     protected String buildLegacyIndexUpsertStatement(
             String quotedTable
     ) {
