@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * A single unified set-packet-entity action; compatibility aliases cover the
@@ -122,7 +123,15 @@ public final class SetPacketEntityAction implements Action {
                 .anyMatch(name -> name.startsWith("location-") || name.startsWith("offset-"));
         if (containsLocation) {
             RuntimeValue<LocationSnapshot> position = PacketActionValues.location(node, compile, true,
-                    context -> service.require(context, alias.resolve(context)).location());
+                    context -> {
+                        try {
+                            return service.require(context, alias.resolve(context)).location();
+                        } catch (Exception e) {
+                            throw new RuntimeException(
+                                new IllegalArgumentException("set-packet-entity can't find the correct location for context: '" + String.join(",", node.attributes().entrySet().stream().map(et -> et.getKey() + ":" + et.getValue()).collect(Collectors.toSet())) + "'", e)
+                            );
+                        }
+                    });
             mutations.add((context, entity) -> {
                 LocationSnapshot captured = position.resolve(context);
                 return () -> service.teleport(context, entity, captured, async);
