@@ -43,7 +43,7 @@
         <log4j.version>2.25.4</log4j.version>
         <mariadb.version>3.5.6</mariadb.version>
         <mongodb.version>5.13.0</mongodb.version>
-        <mysql.version>8.0.33</mysql.version>
+        <mysql.version>26.10.0</mysql.version>
         <packetevents.version>2.12.0</packetevents.version>
         <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
         <placeholderapi.version>2.12.2</placeholderapi.version>
