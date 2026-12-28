@@ -48,7 +48,7 @@
         <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
         <placeholderapi.version>2.12.2</placeholderapi.version>
         <postgresql.version>42.7.13</postgresql.version>
-        <rabbitmq.version>5.20.0</rabbitmq.version>
+        <rabbitmq.version>5.39.0</rabbitmq.version>
         <skinsrestorer.version>15.11.0</skinsrestorer.version>
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml.version>2.5</snakeyaml.version>
