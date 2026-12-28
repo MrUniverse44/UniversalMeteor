@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>sponge-core</artifactId>
+    <packaging>jar</packaging>
+    <name>UniversalMeteor :: sponge-core</name>
+    <description>Experimental SpongeAPI 17 native global scheduler and synchronous roster.</description>
+    <dependencies>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>platform-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>platform-scheduler</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>core-logging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>platform-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.spongepowered</groupId>
+            <artifactId>spongeapi</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>sponge</id>
+            <url>https://repo.spongepowered.org/repository/maven-public/</url>
+            <releases>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+</project>

@@ -1,0 +1,9 @@
+{
+  "Group": "BlueSlime",
+  "Name": "UniversalMeteor",
+  "Version": "4.0.0",
+  "Description": "UniversalMeteor v4 Hytale backend host",
+  "Main": "me.blueslime.meteor.hytale.plugin.MeteorHytalePlugin",
+  "ServerVersion": "0.8.3",
+  "IncludesAssetPack": false
+}

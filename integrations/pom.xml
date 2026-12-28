@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>meteor-integrations-reactor</artifactId>
+    <packaging>pom</packaging>
+    <name>UniversalMeteor :: meteor-integrations-reactor</name>
+    <description>Reactor aggregator; not an application library.</description>
+    <modules>
+        <module>valkey-client</module>
+    </modules>
+    <profiles>
+        <profile>
+            <id>integrations</id>
+            <modules>
+                <module>minecraft</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>

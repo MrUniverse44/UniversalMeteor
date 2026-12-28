@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../../../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>velocity-transfer</artifactId>
+    <packaging>jar</packaging>
+    <name>UniversalMeteor :: velocity-transfer</name>
+    <description>Implemented velocity-transfer module for UniversalMeteor v4.</description>
+    <dependencies>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-players-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-transfer-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>velocity-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>proxy-transfer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.velocitypowered</groupId>
+            <artifactId>velocity-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+            <releases>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+</project>

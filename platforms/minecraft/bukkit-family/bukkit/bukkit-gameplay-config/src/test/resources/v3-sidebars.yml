@@ -1,0 +1,15 @@
+# Format from v3 Scoreboard.findAllDynamic.
+scoreboards:
+  en_US:
+    lobby:
+      priority: 10
+      title: "&aLobby"
+      lines: ["&7Players: ${players}", "&fHello"]
+      display-conditions: ["<permission> scoreboard.lobby"]
+      display-conditions-mode: all
+  es_ES:
+    lobby:
+      priority: 10
+      title: "&aVestíbulo"
+      lines: ["&7Jugadores: ${players}", "&fHola"]
+      display-conditions: ["<permission> scoreboard.lobby"]

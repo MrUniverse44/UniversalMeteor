@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>container-javac</artifactId>
+    <packaging>jar</packaging>
+    <name>UniversalMeteor :: container-javac</name>
+    <description>Opt-in Java 25 javac AST nestmate service plans; never a runtime dependency.</description>
+    <dependencies>
+        <dependency><groupId>me.blueslime.meteor</groupId><artifactId>container-runtime</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>me.blueslime.meteor</groupId><artifactId>container-processor</artifactId><scope>test</scope></dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>container-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release combine.self="override"> </release>
+                    <source>25</source>
+                    <target>25</target>
+                    <proc>none</proc>
+                    <compilerArgs>
+                        <arg>-processorpath</arg>
+                        <arg>${project.build.directory}/no-processors</arg>
+                        <arg>--add-exports</arg>
+                        <arg>jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                        <arg>--add-exports</arg>
+                        <arg>jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <!-- javac is an explicitly version-bound compiler tool, not a runtime library.
+                 Its API docs must see the same JDK 25 exports as its compilation. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <release combine.self="override"> </release>
+                    <source>25</source>
+                    <additionalOptions>
+                        <additionalOption>--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</additionalOption>
+                        <additionalOption>--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</additionalOption>
+                        <additionalOption>--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</additionalOption>
+                        <additionalOption>--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</additionalOption>
+                        <additionalOption>--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</additionalOption>
+                    </additionalOptions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

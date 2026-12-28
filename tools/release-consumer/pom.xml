@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ <modelVersion>4.0.0</modelVersion><groupId>example</groupId><artifactId>meteor-publication-consumer</artifactId><version>1</version>
+ <!-- Deliberately not a Meteor reactor module and no inherited Meteor parent. -->
+ <properties>
+   <maven.compiler.release>25</maven.compiler.release>
+   <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+   <meteor.version>4.0.0-SNAPSHOT</meteor.version>
+   <meteor.check.platform.bundles>false</meteor.check.platform.bundles>
+   <meteor.staging>file:///replace-with-local-stage</meteor.staging>
+ </properties>
+ <repositories><repository><id>meteor-staged</id><url>${meteor.staging}</url>
+  <releases><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></releases>
+  <snapshots><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></snapshots>
+ </repository></repositories>
+ <dependencyManagement><dependencies><dependency>
+  <groupId>me.blueslime.meteor</groupId><artifactId>meteor-bom</artifactId><version>${meteor.version}</version>
+  <type>pom</type><scope>import</scope>
+ </dependency></dependencies></dependencyManagement>
+ <dependencies>
+  <dependency><groupId>me.blueslime.meteor</groupId><artifactId>standalone-bundle</artifactId><type>pom</type></dependency>
+  <dependency><groupId>me.blueslime.meteor</groupId><artifactId>storage-all</artifactId><type>pom</type></dependency>
+  <dependency><groupId>me.blueslime.meteor</groupId><artifactId>messaging-all</artifactId><type>pom</type></dependency>
+  <dependency><groupId>me.blueslime.meteor</groupId><artifactId>text-all</artifactId><type>pom</type></dependency>
+  <dependency><groupId>me.blueslime.meteor</groupId><artifactId>meteor-examples</artifactId></dependency>
+  <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+ </dependencies>
+ <build><plugins>
+ <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.0</version></plugin>
+ <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version><configuration><systemPropertyVariables><meteor.check.platform.bundles>${meteor.check.platform.bundles}</meteor.check.platform.bundles></systemPropertyVariables></configuration></plugin>
+ </plugins></build>
+ <profiles>
+  <profile>
+   <id>platform-bundles</id>
+   <dependencies>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>bukkit-bundle</artifactId><type>pom</type></dependency>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>paper-bundle</artifactId><type>pom</type></dependency>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>spigot-bundle</artifactId><type>pom</type></dependency>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>folia-bundle</artifactId><type>pom</type></dependency>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>bungeecord-bundle</artifactId><type>pom</type></dependency>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>velocity-bundle</artifactId><type>pom</type></dependency>
+   </dependencies>
+   <properties><meteor.check.platform.bundles>true</meteor.check.platform.bundles></properties>
+  </profile>
+ </profiles>
+</project>

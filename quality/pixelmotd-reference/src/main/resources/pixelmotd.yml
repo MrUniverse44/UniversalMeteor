@@ -1,0 +1,22 @@
+# Consumer-owned, deliberately not a shared Meteor configuration.
+server-name: Meteor Network
+cache:
+  ttl-ms: 5000
+  stale-ms: 10000
+fallback: "Meteor Network | Connecting..."
+profiles:
+  modern:
+    priority: 20
+    match:
+      host: play.example.test
+      protocol: 767
+    motd: "&a${server.name} &8| &f${= online}/${= max}\n&7Population: ${presence.source}"
+    version: "Meteor modern"
+    max: 250
+    sample: 0
+  default:
+    priority: 1
+    motd: "&a${server.name} &7| &f${= online} online"
+    version: "Meteor"
+    max: 250
+    sample: 0

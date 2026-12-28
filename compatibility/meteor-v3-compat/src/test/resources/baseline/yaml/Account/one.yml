@@ -1,0 +1,6 @@
+_id: account-1
+alias: alice
+balance: 125
+active: true
+_extras:
+  - alice

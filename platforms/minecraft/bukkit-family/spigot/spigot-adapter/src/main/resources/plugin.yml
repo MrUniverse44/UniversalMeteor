@@ -1,0 +1,8 @@
+name: UniversalMeteor
+version: 4.0.0-SNAPSHOT
+main: me.blueslime.meteor.spigot.adapter.MeteorSpigotPlugin
+api-version: "1.21"
+commands:
+  meteor:
+    description: Meteor command gateway
+    usage: /meteor <command>

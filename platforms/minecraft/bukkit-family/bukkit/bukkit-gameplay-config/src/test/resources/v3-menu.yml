@@ -1,0 +1,33 @@
+# Keys sourced from v3 MenuCompiler, ItemCompiler, ItemPlacementCompiler and ItemWrapper.
+menu-settings:
+  rows: 27
+  name: "&bSelector"
+  open:
+    condition-mode: any
+    conditions:
+      - "<permission> server.lobby"
+      - "[perm permission=server.admin]"
+    actions: ["<message> Open"]
+    denied-actions: ["<message> Denied"]
+  on-close: ["<message> Close"]
+  policy:
+    cancel-top-clicks: true
+    cancel-player-inventory-clicks: false
+    cancel-drag: true
+items:
+  selector:
+    material: COMPASS
+    name: "&bSelector"
+    lore: ["&7Hello"]
+    slots: [0, 8]
+    actions: ["<message> Default"]
+    interactions:
+      right-click:
+        conditions: ["<permission> server.select"]
+        actions: ["<message> Select"]
+        denied-actions: ["<message> No access"]
+  clock:
+    material: CLOCK
+    name: "&eClock"
+    placement:
+      type: first-empty

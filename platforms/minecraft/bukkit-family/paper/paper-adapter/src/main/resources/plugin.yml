@@ -1,0 +1,6 @@
+name: UniversalMeteor
+version: '4.0.0-SNAPSHOT'
+main: me.blueslime.meteor.paper.adapter.MeteorPaperPlugin
+api-version: '1.21'
+folia-supported: false
+description: UniversalMeteor v4 Paper host
