@@ -200,9 +200,14 @@ jobs:
 
   publication-rehearsal:
     name: Local Maven publication & isolated consumer
-    needs: architecture
+    needs: [ architecture, verify ]
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      MAVEN_ARGS: >-
+        -Daether.connector.basic.threads=2
+        -Daether.connector.http.retryHandler.count=1
+        -Daether.connector.http.retryHandler.interval=60000
     steps:
       - uses: actions/checkout@v7
         with:
