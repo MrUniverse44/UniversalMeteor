@@ -1,22 +1,242 @@
-name: Maven Build Verification
+name: UniversalMeteor - Maven verification
+
 on:
   push:
     branches:
       - master
+      - v4.0.0
+      - 'v4/**'
+  pull_request:
+    branches:
+      - master
+      - v4.0.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meteor-verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  architecture:
+    name: Reactor & dependency architecture
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate all eight profile combinations
+        run: python3 tools/verify-reactor.py
+      - name: Validate module catalogs
+        run: python3 tools/generate-module-catalog.py --check
+      - name: Validate developer Wiki
+        run: python3 tools/verify-wiki.py
 
-      - name: Set up JDK 25
+  verify:
+    name: Java 25 / ${{ matrix.name }}
+    needs: architecture
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-default
+            os: ubuntu-latest
+            profiles: default
+          - name: linux-all-profiles
+            os: ubuntu-latest
+            profiles: all
+          - name: windows-default
+            os: windows-latest
+            profiles: default
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Temurin JDK 25
         uses: actions/setup-java@v6
         with:
+          distribution: temurin
           java-version: '25'
-          distribution: 'temurin'
+          cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/wrapper/maven-wrapper.properties
 
-      - name: Verify build
-        run: mvn package
+      - name: Maven Wrapper and Java versions (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          chmod +x mvnw
+          java -version
+          ./mvnw --version
+
+      - name: Maven Wrapper and Java versions (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          java -version
+          .\mvnw.cmd --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Clean verify (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PROFILE_SET: ${{ matrix.profiles }}
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          args=()
+          if [[ "$PROFILE_SET" == "all" ]]; then
+            args+=("-Pintegrations,experimental,future")
+          fi
+          ./mvnw -B -ntp -V "${args[@]}" clean verify 2>&1 | tee ci-logs/maven.log
+
+      - name: Clean verify (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ci-logs | Out-Null
+          & .\mvnw.cmd -B -ntp -V clean verify 2>&1 | Tee-Object -FilePath ci-logs/maven.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify Core Lifecycle + Container integration example
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-lifecycle-example.py 2>&1 | tee ci-logs/lifecycle-example.log
+
+      - name: Verify Core Concurrency + Events integration example
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-core-runtime-example.py 2>&1 | tee ci-logs/core-runtime-example.log
+
+      - name: Verify Core Time + Logging integration example
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-core-time-logging-example.py 2>&1 | tee ci-logs/core-time-logging-example.log
+
+      - name: Verify real extension JAR generations
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-extension-loader-example.py 2>&1 | tee ci-logs/extension-loader-example.log
+
+      - name: Verify both annotation processors and hot-reload runtime together
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-extension-runtime-example.py 2>&1 | tee ci-logs/extension-runtime-example.log
+
+      - name: Verify configuration reload and cross-format serialization
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-configuration-example.py 2>&1 | tee ci-logs/configuration-example.log
+
+      - name: Verify neutral platform runtime and scheduler integration
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-platform-example.py 2>&1 | tee ci-logs/platform-example.log
+
+      - name: Verify neutral typed command execution and route retirement
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-commands-example.py 2>&1 | tee ci-logs/commands-example.log
+
+      - name: Run full Standalone host smoke test
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/run-standalone.py --smoke 2>&1 | tee ci-logs/standalone-example.log
+
+      - name: Verify neutral storage codec and durable YAML example
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-storage-example.py 2>&1 | tee ci-logs/storage-example.log
+
+      - name: Verify Minecraft status pipeline example
+        if: matrix.name == 'linux-default'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/verify-minecraft-example.py 2>&1 | tee ci-logs/minecraft-example.log
+
+      - name: Upload build and test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-${{ matrix.name }}
+          path: |
+            ci-logs/*.log
+            **/target/surefire-reports/**
+            **/target/failsafe-reports/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+
+  publication-rehearsal:
+    name: Local Maven publication & isolated consumer
+    needs: architecture
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Stage actual Maven artifacts locally
+        shell: bash
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp -Pintegrations,publication clean deploy -Dmaven.deploy.skip=false "-DaltDeploymentRepository=local::file://${RUNNER_TEMP}/meteor-stage"
+          python3 tools/verify-publication.py "${RUNNER_TEMP}/meteor-stage" --integrations --docs
+      - name: Consumer cannot use reactor's local Meteor artifacts
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/consumer-repo"
+          cp -a "$HOME/.m2/repository/." "${RUNNER_TEMP}/consumer-repo/"
+          rm -rf "${RUNNER_TEMP}/consumer-repo/me/blueslime/meteor"
+          ./mvnw -B -ntp -f tools/release-consumer/pom.xml -Pplatform-bundles "-Dmaven.repo.local=${RUNNER_TEMP}/consumer-repo" "-Dmeteor.staging=file://${RUNNER_TEMP}/meteor-stage" verify
+      - name: Verify independently composed minimal consumers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for component in default sqlite commands pubsub streams migration auth mapper presentation; do
+            args=()
+            if [[ "$component" != default ]]; then args+=("-P$component"); fi
+            ./mvnw -B -ntp -f tools/modular-consumer/pom.xml "${args[@]}" "-Dmaven.repo.local=${RUNNER_TEMP}/consumer-repo" "-Dmeteor.staging=file://${RUNNER_TEMP}/meteor-stage" verify
+          done
+      - name: Stage and verify explicitly selected v4 relocation POMs
+        shell: bash
+        run: |
+          tools/stage-relocations.sh "${RUNNER_TEMP}/meteor-stage"
+          python3 tools/verify-publication.py "${RUNNER_TEMP}/meteor-stage" --integrations --docs --relocations
+          ./mvnw -B -ntp -f tools/relocation-consumer/pom.xml "-Dmaven.repo.local=${RUNNER_TEMP}/consumer-repo" "-Dmeteor.staging=file://${RUNNER_TEMP}/meteor-stage" verify

@@ -1,0 +1,6 @@
+_id: account-2
+alias: bob
+balance: 44
+active: false
+_extras:
+  - bob

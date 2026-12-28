@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../../../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>bungeecord-extensions</artifactId>
+    <packaging>jar</packaging>
+    <name>UniversalMeteor :: bungeecord-extensions</name>
+    <description>Implemented bungeecord-extensions module for UniversalMeteor v4.</description>
+    <dependencies>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-commands</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-transfer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-status</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-network</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-players</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-scheduler</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>extensions-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.md-5</groupId>
+            <artifactId>bungeecord-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId>
+        <executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration>
+            <shadedArtifactAttached>true</shadedArtifactAttached><shadedClassifierName>plugin</shadedClassifierName>
+            <createDependencyReducedPom>false</createDependencyReducedPom>
+            <artifactSet><excludes><exclude>org.slf4j:slf4j-api</exclude></excludes></artifactSet>
+            <filters><filter><artifact>*:*</artifact><excludes><exclude>META-INF/*.SF</exclude><exclude>META-INF/*.RSA</exclude><exclude>META-INF/*.DSA</exclude></excludes></filter></filters>
+            <transformers><transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/></transformers>
+        </configuration></execution></executions>
+    </plugin></plugins></build>
+</project>

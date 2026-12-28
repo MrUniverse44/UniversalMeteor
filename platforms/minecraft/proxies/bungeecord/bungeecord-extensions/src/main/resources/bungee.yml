@@ -1,0 +1,3 @@
+name: UniversalMeteor
+version: 4.0.0-SNAPSHOT
+main: me.blueslime.meteor.bungeecord.extensions.MeteorBungeePlugin

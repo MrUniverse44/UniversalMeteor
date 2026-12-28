@@ -1,0 +1,5 @@
+name: UniversalMeteor
+version: 4.0.0-SNAPSHOT
+main: me.blueslime.meteor.folia.adapter.MeteorFoliaPlugin
+api-version: "1.21"
+folia-supported: true

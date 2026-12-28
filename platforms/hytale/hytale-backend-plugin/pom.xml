@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>me.blueslime.meteor</groupId><artifactId>meteor-parent</artifactId><version>4.0.0-SNAPSHOT</version>
+    <relativePath>../../../build/meteor-parent/pom.xml</relativePath>
+  </parent>
+  <artifactId>hytale-backend-plugin</artifactId>
+  <name>UniversalMeteor :: hytale-backend-plugin</name>
+  <description>Experimental installable Hytale backend plugin for official Server 0.8.3 only.</description>
+  <dependencies>
+    <dependency><groupId>me.blueslime.meteor</groupId><artifactId>hytale-backend</artifactId></dependency>
+    <dependency>
+      <groupId>com.hypixel.hytale</groupId><artifactId>Server</artifactId><scope>provided</scope>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <repositories><repository><id>hytale</id><url>https://maven.hytale.com/release/</url>
+    <releases><enabled>true</enabled><checksumPolicy>fail</checksumPolicy></releases>
+    <snapshots><enabled>false</enabled><checksumPolicy>fail</checksumPolicy></snapshots>
+  </repository></repositories>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId>
+    <executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration>
+      <shadedArtifactAttached>true</shadedArtifactAttached><shadedClassifierName>plugin</shadedClassifierName>
+      <createDependencyReducedPom>false</createDependencyReducedPom>
+      <artifactSet><excludes><exclude>com.hypixel.hytale:*</exclude><exclude>ru.hytalemodding.lineage:*</exclude></excludes></artifactSet>
+      <filters><filter><artifact>*:*</artifact><excludes><exclude>META-INF/*.SF</exclude><exclude>META-INF/*.RSA</exclude><exclude>META-INF/*.DSA</exclude><exclude>com/hypixel/hytale/**</exclude></excludes></filter></filters>
+      <transformers><transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/></transformers>
+    </configuration></execution></executions>
+  </plugin></plugins></build>
+</project>

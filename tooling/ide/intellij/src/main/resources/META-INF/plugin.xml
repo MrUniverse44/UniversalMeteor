@@ -1,0 +1,16 @@
+<idea-plugin>
+    <id>me.blueslime.meteor.development</id>
+    <name>Meteor Development Tools</name>
+    <vendor>UniversalMeteor</vendor>
+    <description>Exposes Meteor storage-javac generated accessors, constructors and builders, and validates container injection declarations in Java source before compilation.</description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <lang.psiAugmentProvider implementation="me.blueslime.meteor.ide.intellij.StorageAugmentProvider"/>
+        <localInspection language="JAVA" shortName="MeteorContainer"
+                         displayName="Invalid Meteor container declaration" groupName="Meteor"
+                         enabledByDefault="true" level="ERROR"
+                         implementationClass="me.blueslime.meteor.ide.intellij.ContainerDeclarationInspection"/>
+        <java.elementFinder implementation="me.blueslime.meteor.ide.intellij.StorageBuilderFinder" order="last"/>
+    </extensions>
+</idea-plugin>

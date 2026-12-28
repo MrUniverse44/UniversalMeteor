@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>bungeecord-bundle</artifactId>
+    <packaging>pom</packaging>
+
+    <name>UniversalMeteor :: bungeecord-bundle</name>
+    <description>Dependency convenience POM (consume with type pom); does not shade or start services.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-scheduler</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-commands</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-extensions</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-players</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-network</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-status</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>bungeecord-transfer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-players-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-status-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-network-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>me.blueslime.meteor</groupId>
+            <artifactId>minecraft-transfer-runtime</artifactId>
+        </dependency>
+    </dependencies>
+</project>

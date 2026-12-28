@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>me.blueslime.meteor</groupId>
+        <artifactId>meteor-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
+        <relativePath>../../build/meteor-parent/pom.xml</relativePath>
+    </parent>
+    <artifactId>meteor-platforms-minecraft-reactor</artifactId>
+    <packaging>pom</packaging>
+    <name>UniversalMeteor :: meteor-platforms-minecraft-reactor</name>
+    <description>Reactor aggregator; not an application library.</description>
+    <modules>
+        <module>commands-brigadier</module>
+        <module>bukkit-family</module>
+        <module>proxies</module>
+    </modules>
+    <profiles>
+        <profile>
+            <id>experimental</id>
+            <modules>
+                <module>mod-loaders</module>
+                <module>sponge</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>
