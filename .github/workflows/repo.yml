@@ -237,6 +237,7 @@ jobs:
       - name: Stage and verify explicitly selected v4 relocation POMs
         shell: bash
         run: |
-          tools/stage-relocations.sh "${RUNNER_TEMP}/meteor-stage"
+          set -euo pipefail
+          bash tools/stage-relocations.sh "${RUNNER_TEMP}/meteor-stage"
           python3 tools/verify-publication.py "${RUNNER_TEMP}/meteor-stage" --integrations --docs --relocations
-          ./mvnw -B -ntp -f tools/relocation-consumer/pom.xml "-Dmaven.repo.local=${RUNNER_TEMP}/consumer-repo" "-Dmeteor.staging=file://${RUNNER_TEMP}/meteor-stage" verify
+          ./mvnw -B -ntp -f tools/relocation-consumer/pom.xml "-Dmaven.repo.local=${RUNNER_TEMP}/consumer-repo" "-Dmeteor.staging=file://${RUNNER_TEMP}/meteor-stage" clean verify
